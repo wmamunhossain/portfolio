@@ -28,6 +28,8 @@ jobs:
   publish:
     name: Publish image
     needs: ci
+    # Skipped (along with deploy) until the OCI settings from DEPLOY.md step 6 are added.
+    if: vars.OCIR_REGISTRY != ''
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
