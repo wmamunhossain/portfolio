@@ -1,0 +1,67 @@
+<section class="page wrap">
+  <header class="page-head">
+    <p class="label">Competitive programming</p>
+    <h1>Contest record</h1>
+    <p class="lead">
+      I competed for {{ school }} in national programming contests in {{ years }}. Online, I go by
+      {{ handle }}.
+    </p>
+  </header>
+
+  <ul class="standings" aria-label="Contest placings">
+    @for (contest of contests; track contest.name) {
+      <li>
+        <a [href]="contest.standingsUrl" target="_blank" rel="noopener">
+          <span class="rank numeral"
+            >{{ contest.rank }}<sup>{{ contest.suffix }}</sup></span
+          >
+          <span>
+            <span class="s-name">{{ contest.name }}</span>
+            <span class="s-meta">{{ contest.year }} · Team {{ contest.team }}</span>
+          </span>
+          <span class="arrow"
+            ><span class="sr-only">Standings</span><span aria-hidden="true">↗</span></span
+          >
+        </a>
+      </li>
+    }
+  </ul>
+
+  <section class="block" aria-labelledby="judges-title">
+    <div class="block-head">
+      <p class="label">Online judges · handle {{ handle }}</p>
+      <h2 id="judges-title">Ratings</h2>
+    </div>
+    <div class="judges">
+      @for (judge of judges; track judge.site) {
+        <div class="judge card">
+          <p class="label">{{ judge.site }}</p>
+          <p class="big numeral">{{ judge.value }}</p>
+          <p class="cap">
+            {{ judge.caption }}
+            @if (judge.emphasis) {
+              · <b>{{ judge.emphasis }}</b>
+            }
+          </p>
+          <a class="text-link" [href]="judge.url" target="_blank" rel="noopener">
+            View profile <span class="ext" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="beyond-title">
+    <div class="block-head">
+      <p class="label">Beyond contests</p>
+      <h2 id="beyond-title">Training and judging</h2>
+    </div>
+    <ul class="beyond">
+      @for (activity of activities; track activity.text) {
+        <li>
+          <span>{{ activity.year }}</span>{{ activity.text }}
+        </li>
+      }
+    </ul>
+  </section>
+</section>

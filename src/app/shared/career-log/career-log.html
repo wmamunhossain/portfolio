@@ -1,0 +1,27 @@
+<aside class="log" aria-label="Career log">
+  <div class="log-head"><b>Career log</b><span>Newest first</span></div>
+  <div class="log-cols" aria-hidden="true">
+    <span>When</span><span>Entry</span><span>Verdict</span>
+  </div>
+  <ol>
+    @for (row of rows; track row.title; let i = $index) {
+      <li class="log-row">
+        <time [attr.datetime]="row.datetime">{{ row.when }}</time>
+        <div class="what">
+          <b>{{ row.title }}</b>
+          <span>{{ row.detail }}</span>
+        </div>
+        <span
+          class="verdict"
+          [class.is-running]="verdicts()[i] === 'running'"
+          [class.is-done]="verdicts()[i] === 'done'"
+          >{{ verdicts()[i] === 'running' ? 'Running' : 'Accepted' }}</span
+        >
+      </li>
+    }
+  </ol>
+  <div class="log-foot">
+    <span>Handle: {{ handle }}</span>
+    <span>{{ accepted() }}/{{ rows.length }} accepted</span>
+  </div>
+</aside>

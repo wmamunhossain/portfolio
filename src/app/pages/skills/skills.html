@@ -1,0 +1,44 @@
+<section class="page wrap">
+  <header class="page-head">
+    <p class="label">Skills</p>
+    <h1>Languages and technologies</h1>
+    <p class="lead">
+      My own rating of the languages and tools I work with, from expert down to familiar.
+    </p>
+  </header>
+
+  <div class="tiers">
+    @for (tier of tiers; track tier.level) {
+      <section class="tier" [attr.aria-labelledby]="'tier-' + tier.rank">
+        <div class="tier-head">
+          <h2 [id]="'tier-' + tier.rank">{{ tier.level }}</h2>
+          <span class="meter" role="img" [attr.aria-label]="tier.rank + ' of 3'">
+            @for (segment of segments; track segment) {
+              <i [class.on]="segment <= tier.rank"></i>
+            }
+          </span>
+        </div>
+        <ul>
+          @for (item of tier.items; track item) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+
+  <section class="block" aria-labelledby="also-title">
+    <div class="block-head">
+      <p class="label">In production</p>
+      <h2 id="also-title">Also shipped with</h2>
+    </div>
+    <ul class="chips outline also">
+      @for (item of alsoUsed; track item) {
+        <li>{{ item }}</li>
+      }
+    </ul>
+    <p class="note">
+      These come from the stacks of my <a class="text-link" routerLink="/projects">projects</a>.
+    </p>
+  </section>
+</section>

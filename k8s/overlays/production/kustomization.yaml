@@ -1,0 +1,25 @@
+# Production environment. CI applies this with `kubectl apply -k`.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: portfolio # created once by platform/namespaces.yaml (CI isn't allowed to create namespaces)
+
+resources:
+  - ../../base
+
+patches:
+  # CHANGE ME: the site's hostname. Must match the HTTPS listener in platform/gateway.yaml.
+  - target:
+      group: gateway.networking.k8s.io
+      kind: HTTPRoute
+    patch: |-
+      - op: replace
+        path: /spec/hostnames
+        value:
+          - portfolio.example.com
+
+# CI replaces this with the exact image it just built, pinned by digest:
+#   kustomize edit set image portfolio=<registry>/<namespace>/portfolio@sha256:...
+images:
+  - name: portfolio
+    newName: portfolio
+    newTag: latest

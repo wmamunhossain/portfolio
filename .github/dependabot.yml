@@ -1,0 +1,24 @@
+# Weekly pull requests for outdated dependencies, base images and GitHub Actions.
+# Each one goes through CI before you merge it.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      angular:
+        patterns: ['@angular/*', '@angular-devkit/*', 'angular-eslint', 'typescript']
+      tooling:
+        patterns:
+          ['eslint', '@eslint/*', 'typescript-eslint', 'prettier', 'vitest', '@vitest/*', 'jsdom']
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

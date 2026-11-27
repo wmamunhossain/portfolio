@@ -1,0 +1,66 @@
+<article class="page wrap">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a routerLink="/projects">Projects</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ project()?.name ?? 'Not found' }}</span>
+  </nav>
+
+  @if (project(); as p) {
+    <header class="page-head">
+      <p class="label">{{ p.kicker }} · {{ company }}</p>
+      <h1>{{ p.name }}</h1>
+      <p class="lead">{{ p.summary }}</p>
+      <div class="cta">
+        <a class="btn primary" [href]="p.videoUrl" target="_blank" rel="noopener">
+          Watch the product video <span class="ext" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </header>
+
+    <div class="detail">
+      <section aria-labelledby="features-title">
+        <h2 class="label" id="features-title">Features</h2>
+        <ul class="features">
+          @for (feature of p.features; track feature) {
+            <li>{{ feature }}</li>
+          }
+        </ul>
+      </section>
+
+      <aside class="facts card" aria-label="Project facts">
+        <div>
+          <h2 class="label">My role</h2>
+          <p>{{ p.role }}</p>
+        </div>
+        <div>
+          <h2 class="label">Stack</h2>
+          <ul class="chips">
+            @for (tech of p.stack; track tech) {
+              <li>{{ tech }}</li>
+            }
+          </ul>
+        </div>
+        <div>
+          <h2 class="label">Company</h2>
+          <p>{{ company }}</p>
+        </div>
+      </aside>
+    </div>
+
+    @if (next(); as n) {
+      <a class="next" [routerLink]="['/projects', n.slug]">
+        <span class="label">Next project</span>
+        <span class="next-name">{{ n.name }} <span aria-hidden="true">→</span></span>
+      </a>
+    }
+  } @else {
+    <header class="page-head">
+      <p class="label">Projects</p>
+      <h1>No project at this address</h1>
+      <p class="lead">The link may be out of date.</p>
+      <div class="cta">
+        <a class="btn primary" routerLink="/projects">See all projects</a>
+      </div>
+    </header>
+  }
+</article>

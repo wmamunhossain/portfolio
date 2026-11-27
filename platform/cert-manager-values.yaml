@@ -1,0 +1,10 @@
+# Helm values for cert-manager (jetstack/cert-manager v1.21.x).
+crds:
+  enabled: true # install cert-manager's CRDs with the chart
+  keep: true # and keep them (and your certificates) if the chart is ever uninstalled
+
+config:
+  apiVersion: controller.config.cert-manager.io/v1alpha1
+  kind: ControllerConfiguration
+  gatewayAPI:
+    enabled: true # issue certificates for Gateway listeners (replaces the deprecated enableGatewayAPI)

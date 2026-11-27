@@ -1,0 +1,78 @@
+<section class="page wrap">
+  <header class="page-head">
+    <p class="label">Experience</p>
+    <h1>{{ roleCount }} roles at {{ employment.shortName }}</h1>
+    <p class="lead">
+      I joined {{ employment.company }} in {{ employment.start | month }} as an {{ first.title }}.
+      Today I'm a {{ current.title }}, leading a team of five.
+    </p>
+  </header>
+
+  <div class="company">
+    <div>
+      <h2>
+        <a [href]="employment.url" target="_blank" rel="noopener">
+          {{ employment.company }} <span class="ext" aria-hidden="true">↗</span>
+        </a>
+      </h2>
+      <p>{{ employment.description }}</p>
+    </div>
+    <p class="tenure">
+      {{ employment.start | range }} · <b>{{ employment.start | duration }}</b>
+    </p>
+  </div>
+
+  <ol class="roles">
+    @for (role of employment.roles; track role.title) {
+      <li class="role">
+        <div class="role-when">
+          <span>{{ role.start | range: role.end }}</span>
+          <span class="dur">{{ role.start | duration: role.end }}</span>
+        </div>
+        <div>
+          <h3>
+            {{ role.title }}
+            @if (!role.end) {
+              <span class="tag">Current</span>
+            }
+          </h3>
+          <ul>
+            @for (item of role.highlights; track item) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        </div>
+      </li>
+    }
+  </ol>
+
+  <section class="block" aria-labelledby="education-title">
+    <div class="block-head">
+      <p class="label">Education</p>
+      <h2 id="education-title">Computer Science at {{ education.shortName }}</h2>
+    </div>
+    <div class="edu">
+      <p class="when">{{ education.years }} · {{ education.place }}</p>
+      <h3>
+        <a [href]="education.url" target="_blank" rel="noopener">
+          {{ education.school }} <span class="ext" aria-hidden="true">↗</span>
+        </a>
+      </h3>
+      <p>{{ education.degree }}</p>
+      <dl class="edu-stats">
+        <div>
+          <dt class="label">CGPA</dt>
+          <dd class="numeral">
+            {{ education.cgpa }}<small>/ {{ education.scale }}</small>
+          </dd>
+        </div>
+        <div>
+          <dt class="label">Merit position</dt>
+          <dd class="numeral">
+            {{ education.merit }}<sup>{{ meritSuffix }}</sup>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+</section>

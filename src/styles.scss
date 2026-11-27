@@ -1,0 +1,407 @@
+/* Layout: one 72rem column. Each page opens with a mono label and a condensed display headline,
+   then content blocks separated by hairlines. The home hero pairs the intro with a judge-style
+   career log, the site's one playful device. */
+
+@mixin dark-tokens {
+  --paper: #0c101b;
+  --surface: #141a29;
+  --ink: #e6e9f2;
+  --body: #c6ccda;
+  --muted: #98a1b8;
+  --line: #252e45;
+  --accent: #94a7ff;
+  --accent-soft: #1c2547;
+  --ok: #4fc48b;
+  --ok-soft: #10301f;
+  --bad: #ff8a8f;
+  --bad-soft: #3a1418;
+  --wait: #e2b64c;
+  --dot: #232b40;
+  --band-bg: #161d33;
+  --band-fg: #e6e9f2;
+  --band-muted: #98a1b8;
+  --band-line: #2c3658;
+  --band-accent: #a9b8ff;
+  color-scheme: dark;
+}
+
+:root {
+  --paper: #f3f5f9;
+  --surface: #ffffff;
+  --ink: #0e1630;
+  --body: #2c3551;
+  --muted: #58617a;
+  --line: #d8dde9;
+  --accent: #2340b5;
+  --accent-soft: #e3e8fa;
+  --ok: #0f7546;
+  --ok-soft: #dff2e7;
+  --bad: #b3202a;
+  --bad-soft: #fbe4e5;
+  --wait: #8a6510;
+  --dot: #c3cbdd;
+  --band-bg: #0e1630;
+  --band-fg: #eef1f8;
+  --band-muted: #a4aec8;
+  --band-line: #2a355c;
+  --band-accent: #aebbff;
+
+  --font-display:
+    'Bricolage Grotesque', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Geist', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'Cascadia Mono', Consolas, 'SFMono-Regular', monospace;
+
+  --step--1: 0.8125rem;
+  --step-0: 1rem;
+  --step-1: 1.125rem;
+  --step-2: 1.375rem;
+  --step-3: clamp(1.75rem, 1.2rem + 1.8vw, 2.375rem);
+  --step-4: clamp(2.6rem, 1.6rem + 3.8vw, 4.5rem);
+  --step-5: clamp(3rem, 1.4rem + 6.4vw, 5.75rem);
+
+  --radius: 12px;
+  --header-h: 3.75rem;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include dark-tokens;
+  }
+}
+
+:root[data-theme='dark'] {
+  @include dark-tokens;
+}
+
+/* Base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + 1rem);
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Paints the strip above the sticky header on phones with a notch. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  z-index: 30;
+  background: var(--paper);
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+  margin: 0;
+  line-height: 1.1;
+}
+
+p {
+  margin: 0;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+dl,
+dd {
+  margin: 0;
+}
+
+img {
+  max-width: 100%;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Shared building blocks */
+.wrap {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ext {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.15rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 550;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    transform 0.15s,
+    background-color 0.15s;
+
+  &:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  &.primary {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+
+    &:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+  }
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--band-line);
+  background: transparent;
+  color: var(--band-fg);
+  font: 500 0.8125rem var(--font-mono);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
+
+  &:hover {
+    border-color: var(--band-accent);
+    color: var(--band-accent);
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+
+  li {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    padding: 0.25rem 0.55rem;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+
+  &.outline li {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--body);
+  }
+}
+
+.tag {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.text-link {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.numeral {
+  font-family: var(--font-display);
+  font-weight: 760;
+  font-stretch: 78%;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+
+  sup,
+  small {
+    font-size: 0.4em;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0;
+  }
+
+  sup {
+    vertical-align: top;
+    position: relative;
+    top: 0.3em;
+    margin-left: 0.06em;
+  }
+
+  small {
+    margin-left: 0.2em;
+  }
+}
+
+/* Page layout */
+.page {
+  padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(3.5rem, 7vw, 5.5rem);
+}
+
+.page-head {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 46rem;
+  margin-bottom: clamp(2rem, 5vw, 3.5rem);
+
+  h1 {
+    font-size: var(--step-4);
+    font-weight: 760;
+    font-stretch: 80%;
+    letter-spacing: -0.025em;
+    line-height: 0.95;
+  }
+
+  .lead {
+    font-size: var(--step-1);
+    color: var(--body);
+    max-width: 40rem;
+  }
+
+  .cta {
+    margin-top: 0.6rem;
+  }
+}
+
+.block {
+  margin-top: clamp(2.75rem, 6vw, 4rem);
+  padding-top: clamp(2.75rem, 6vw, 4rem);
+  border-top: 1px solid var(--line);
+}
+
+.block-head {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1.75rem;
+
+  h2 {
+    font-size: var(--step-3);
+    font-weight: 700;
+    font-stretch: 86%;
+    letter-spacing: -0.015em;
+  }
+}
+
+/* Route changes cross-fade where the browser supports view transitions. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.18s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,154 @@
+.company {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--line);
+
+  h2 {
+    font-size: var(--step-2);
+    font-weight: 700;
+    font-stretch: 92%;
+
+    a {
+      text-decoration: none;
+
+      &:hover {
+        color: var(--accent);
+      }
+    }
+  }
+
+  p {
+    margin-top: 0.3rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+}
+
+.tenure {
+  font: var(--step--1) var(--font-mono);
+  font-variant-numeric: tabular-nums;
+
+  b {
+    color: var(--ink);
+    font-weight: 500;
+  }
+}
+
+.role {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 1.5rem;
+  padding-block: 1.75rem;
+  border-bottom: 1px dashed var(--line);
+
+  &:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: var(--step-2);
+    font-weight: 650;
+    font-stretch: 92%;
+    letter-spacing: -0.01em;
+  }
+
+  ul {
+    display: grid;
+    gap: 0.65rem;
+    margin-top: 0.85rem;
+  }
+
+  li {
+    position: relative;
+    max-width: 62ch;
+    padding-left: 1.3rem;
+    color: var(--body);
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.8em;
+      width: 0.6rem;
+      height: 1px;
+      background: var(--accent);
+    }
+  }
+}
+
+.role-when {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font: var(--step--1) var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+
+  .dur {
+    color: var(--ink);
+  }
+}
+
+@media (max-width: 600px) {
+  .role {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+
+  .role-when {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+  }
+}
+
+.edu {
+  display: grid;
+  gap: 0.5rem;
+
+  .when {
+    font: var(--step--1) var(--font-mono);
+    color: var(--muted);
+  }
+
+  h3 {
+    font-size: var(--step-2);
+    font-weight: 700;
+    font-stretch: 92%;
+
+    a {
+      text-decoration: none;
+
+      &:hover {
+        color: var(--accent);
+      }
+    }
+  }
+
+  > p:not(.when) {
+    color: var(--body);
+  }
+}
+
+.edu-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 3rem;
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+
+  dd {
+    margin-top: 0.3rem;
+    font-size: 2.25rem;
+  }
+}

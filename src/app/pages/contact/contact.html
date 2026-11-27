@@ -1,0 +1,92 @@
+<section class="page wrap">
+  <header class="page-head">
+    <p class="label">Contact</p>
+    <h1>Get in touch</h1>
+    <p class="lead">Email is the quickest way to reach me. I'm based in {{ profile.location }}.</p>
+  </header>
+
+  <div class="contact-grid">
+    <dl class="band">
+      <div class="c-row">
+        <dt>Email</dt>
+        <dd>
+          <span class="c-val">{{ profile.email }}</span>
+          <span class="c-actions">
+            <app-copy-button
+              [text]="profile.email"
+              buttonId="copy-email"
+              ariaLabel="Copy email address"
+            />
+            <a class="pill" [href]="'mailto:' + profile.email">Write</a>
+          </span>
+        </dd>
+      </div>
+      <div class="c-row">
+        <dt>GitHub</dt>
+        <dd>
+          <a class="c-val" [href]="profile.github" target="_blank" rel="noopener">
+            {{ profile.githubLabel }} <span class="ext" aria-hidden="true">↗</span>
+          </a>
+        </dd>
+      </div>
+      <div class="c-row">
+        <dt>LinkedIn</dt>
+        <dd>
+          <a class="c-val" [href]="profile.linkedin" target="_blank" rel="noopener">
+            {{ profile.linkedinLabel }} <span class="ext" aria-hidden="true">↗</span>
+          </a>
+        </dd>
+      </div>
+    </dl>
+
+    <form class="compose card" (submit)="send($event)" novalidate aria-labelledby="compose-title">
+      <div class="compose-head">
+        <h2 id="compose-title">Write a message</h2>
+        <p>This opens your email app with the message filled in, ready to send.</p>
+      </div>
+
+      <label for="c-name">Your name</label>
+      <input
+        id="c-name"
+        name="name"
+        type="text"
+        autocomplete="name"
+        required
+        [value]="name()"
+        (input)="name.set(valueOf($event))"
+      />
+
+      <label for="c-subject">Subject <span class="optional">(optional)</span></label>
+      <input
+        id="c-subject"
+        name="subject"
+        type="text"
+        [value]="subject()"
+        (input)="subject.set(valueOf($event))"
+      />
+
+      <label for="c-message">Message</label>
+      <textarea
+        id="c-message"
+        name="message"
+        rows="6"
+        required
+        [value]="message()"
+        (input)="message.set(valueOf($event))"
+      ></textarea>
+
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+
+      <button class="btn primary" type="submit" id="c-send">Open in my email app</button>
+
+      @if (opened()) {
+        <p class="status" role="status">
+          Your email app should now show the message. If nothing opened, copy the address and write
+          to me directly.
+        </p>
+      }
+    </form>
+  </div>
+</section>

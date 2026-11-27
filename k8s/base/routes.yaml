@@ -1,0 +1,44 @@
+# Gateway API routes. The shared Gateway ("public" in the "gateway" namespace) is
+# platform infrastructure, defined in platform/gateway.yaml; this app only attaches to it.
+# The hostname is set per environment in k8s/overlays/<env>/kustomization.yaml.
+
+# HTTPS traffic for the site -> the portfolio Service.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: portfolio
+  labels:
+    app.kubernetes.io/name: portfolio
+spec:
+  parentRefs:
+    - name: public
+      namespace: gateway
+      sectionName: https
+  hostnames:
+    - portfolio.example.com
+  rules:
+    - backendRefs:
+        - name: portfolio
+          port: 80
+---
+# Plain HTTP -> permanent redirect to HTTPS.
+# (cert-manager's ACME challenge route uses an exact path, so it still wins over this.)
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: portfolio-https-redirect
+  labels:
+    app.kubernetes.io/name: portfolio
+spec:
+  parentRefs:
+    - name: public
+      namespace: gateway
+      sectionName: http
+  hostnames:
+    - portfolio.example.com
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301

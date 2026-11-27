@@ -1,0 +1,40 @@
+# Let's Encrypt issuers for cert-manager. Applied by platform/install.ps1, which fills in __EMAIL__.
+# Use "letsencrypt-staging" while experimenting: it has no rate limits, but browsers don't trust it.
+# HTTP-01 challenges are answered through the public Gateway.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-staging
+spec:
+  acme:
+    server: https://acme-staging-v02.api.letsencrypt.org/directory
+    email: __EMAIL__
+    privateKeySecretRef:
+      name: letsencrypt-staging-account-key
+    solvers:
+      - http01:
+          gatewayHTTPRoute:
+            parentRefs:
+              - kind: Gateway
+                name: public
+                namespace: gateway
+                sectionName: http
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: __EMAIL__
+    privateKeySecretRef:
+      name: letsencrypt-account-key
+    solvers:
+      - http01:
+          gatewayHTTPRoute:
+            parentRefs:
+              - kind: Gateway
+                name: public
+                namespace: gateway
+                sectionName: http

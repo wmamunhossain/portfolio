@@ -1,0 +1,39 @@
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="intro">
+      <p class="eyebrow">
+        <span class="live" aria-hidden="true"></span>{{ profile.title }} at {{ profile.company }} ·
+        {{ profile.city }}
+      </p>
+      <h1>
+        <span class="pre">{{ profile.namePrefix }}</span> {{ profile.firstName }}<br />{{
+          profile.lastName
+        }}
+      </h1>
+      <p class="lead">{{ profile.summary }}</p>
+      <div class="cta">
+        <a class="btn primary" routerLink="/projects">See my work</a>
+        <a class="btn" routerLink="/contact">Get in touch</a>
+        <a class="btn" [href]="profile.github" target="_blank" rel="noopener">
+          GitHub <span class="ext" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+
+    <app-career-log />
+  </div>
+</section>
+
+<section class="wrap explore" aria-labelledby="explore-title">
+  <h2 class="label" id="explore-title">Explore</h2>
+  <div class="explore-grid">
+    @for (card of cards; track card.path) {
+      <a class="explore-card" [routerLink]="card.path">
+        <span class="label">{{ card.label }}</span>
+        <span class="explore-title">{{ card.title }}</span>
+        <span class="explore-text">{{ card.text }}</span>
+        <span class="explore-go">{{ card.cta }} <span aria-hidden="true">→</span></span>
+      </a>
+    }
+  </div>
+</section>
