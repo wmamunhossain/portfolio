@@ -6,6 +6,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Each Angular release supports one TypeScript minor version (Angular 22.3: 6.0.x).
+      # "ng update" moves TypeScript together with Angular, so only take patches here.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
     groups:
       angular:
         patterns: ['@angular/*', '@angular-devkit/*', 'angular-eslint', 'typescript']
@@ -17,6 +22,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Keep the build image on the same Node major as CI (setup-node in ci.yml) and
+      # one Angular supports. Move both together, by hand, when Angular adds a new Node.
+      - dependency-name: node
+        update-types: ['version-update:semver-major']
 
   # The Caddy version in the VM's compose file.
   - package-ecosystem: docker-compose
