@@ -18,15 +18,16 @@ FROM nginxinc/nginx-unprivileged:stable-alpine-slim
 # Alpine patches and the newest stable nginx from nginx.org at build time, so a
 # rebuild is all it takes to pick up a fix.
 # The base image pins nginx to the exact version it shipped with, which a plain
-# "apk upgrade" respects, so nginx is added again without the pin. Only nginx.org's
-# stable repository is used for it (--repositories-file /dev/null), never Alpine's
-# own nginx build, which has a different layout. The image already trusts
-# nginx.org's signing key in /etc/apk/keys.
+# "apk upgrade" respects, so nginx is added again without the pin; --upgrade makes
+# apk replace the installed copy instead of keeping it. Only nginx.org's stable
+# repository is used for it (--repositories-file /dev/null), never Alpine's own
+# nginx build, which has a different layout. The image already trusts nginx.org's
+# signing key in /etc/apk/keys.
 USER root
 RUN set -eux; \
     apk upgrade --no-cache; \
     alpine_version="$(cut -d. -f1,2 /etc/alpine-release)"; \
-    apk add --no-cache --repositories-file /dev/null \
+    apk add --no-cache --upgrade --repositories-file /dev/null \
       -X "https://nginx.org/packages/alpine/v${alpine_version}/main" nginx; \
     nginx -v
 
