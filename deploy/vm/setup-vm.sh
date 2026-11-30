@@ -34,22 +34,27 @@ fi
 
 echo '==> OS firewall: allow ports 80 and 443'
 # Oracle's Ubuntu images reject all incoming traffic except SSH, even when the
-# security list allows it. Add ACCEPT rules above the final REJECT, both live and
-# in the saved rules file, so they survive a reboot. (The file is edited directly
-# instead of using "netfilter-persistent save", which would also save Docker's rules.)
+# security list allows it. iptables checks rules from the top, so the ACCEPT rules
+# must sit above the final REJECT. Any existing copies are removed first, because
+# a rule added with "iptables -A" lands below the REJECT and never matches.
+# Both the live rules and the saved file (loaded at boot) are fixed. The file is
+# edited directly: "netfilter-persistent save" would also save Docker's rules.
 rules_file=/etc/iptables/rules.v4
 for port in 80 443; do
-  if ! iptables -C INPUT -p tcp -m state --state NEW --dport "$port" -j ACCEPT 2>/dev/null; then
-    reject_line="$(iptables -L INPUT --line-numbers -n | awk '$2 == "REJECT" { print $1; exit }')"
-    if [[ -n "$reject_line" ]]; then
-      iptables -I INPUT "$reject_line" -p tcp -m state --state NEW --dport "$port" -j ACCEPT
-    else
-      iptables -A INPUT -p tcp -m state --state NEW --dport "$port" -j ACCEPT
-    fi
+  while iptables -D INPUT -p tcp -m state --state NEW --dport "$port" -j ACCEPT 2>/dev/null; do :; done
+  reject_line="$(iptables -L INPUT --line-numbers -n | awk '$2 == "REJECT" { print $1; exit }')"
+  if [[ -n "$reject_line" ]]; then
+    iptables -I INPUT "$reject_line" -p tcp -m state --state NEW --dport "$port" -j ACCEPT
+  else
+    iptables -A INPUT -p tcp -m state --state NEW --dport "$port" -j ACCEPT
   fi
-  saved_rule="-A INPUT -p tcp -m state --state NEW -m tcp --dport $port -j ACCEPT"
-  if [[ -f $rules_file ]] && ! grep -qF -- "$saved_rule" "$rules_file"; then
-    sed -i "0,/^-A INPUT -j REJECT/s//${saved_rule}\n&/" "$rules_file"
+
+  if [[ -f $rules_file ]]; then
+    saved_rule="-A INPUT -p tcp -m state --state NEW -m tcp --dport $port -j ACCEPT"
+    grep -vxF -- "$saved_rule" "$rules_file" >"$rules_file.tmp" || true
+    sed -i "0,/^-A INPUT -j REJECT/s//${saved_rule}\n&/" "$rules_file.tmp"
+    cat "$rules_file.tmp" >"$rules_file"
+    rm -f "$rules_file.tmp"
   fi
 done
 
