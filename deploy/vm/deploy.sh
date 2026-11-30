@@ -29,8 +29,10 @@ echo "Running now: ${previous_image:-nothing yet}"
 echo "Deploying:   $new_image"
 
 # Download first, so a failed pull leaves the running version and .env untouched.
+# PORTFOLIO_IMAGE is passed in the environment because .env doesn't have it yet
+# on the very first deploy, and Compose checks the whole file even for one service.
 docker pull --quiet "$new_image" >/dev/null
-docker compose pull --quiet caddy
+PORTFOLIO_IMAGE="$new_image" docker compose pull --quiet caddy
 
 set_image "$new_image"
 if ! docker compose up --detach --wait --wait-timeout 120; then
