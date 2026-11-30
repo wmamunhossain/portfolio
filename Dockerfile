@@ -3,7 +3,7 @@
 # ---- 1. Build the Angular app -------------------------------------------------
 # --platform=$BUILDPLATFORM: the build runs natively on the CI machine even when
 # producing an arm64 image, because the output (HTML/JS/CSS) is the same for every CPU.
-FROM --platform=$BUILDPLATFORM node:24-alpine AS build
+FROM --platform=$BUILDPLATFORM node:26-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
