@@ -18,6 +18,12 @@ updates:
     schedule:
       interval: weekly
 
+  # The Caddy version in the VM's compose file.
+  - package-ecosystem: docker-compose
+    directory: /deploy/vm
+    schedule:
+      interval: weekly
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

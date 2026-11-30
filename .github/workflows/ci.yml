@@ -36,6 +36,33 @@ jobs:
       - name: kustomize build (fails on any broken manifest)
         run: kubectl kustomize k8s/overlays/production
 
+  vm:
+    name: Check VM deployment files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: deploy/vm
+    env:
+      PORTFOLIO_IMAGE: ghcr.io/example/portfolio:ci
+      SITE_HOSTNAME: portfolio.example.com
+      ACME_EMAIL: ci@example.com
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Lint the shell scripts
+        run: shellcheck setup-vm.sh deploy.sh
+
+      - name: Validate compose.yaml
+        run: docker compose config --quiet
+
+      - name: Validate the Caddyfile (with the Caddy version from compose.yaml)
+        run: |
+          caddy_image="$(docker compose config --images | grep '^caddy:')"
+          docker run --rm -e SITE_HOSTNAME -e ACME_EMAIL \
+            -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" "$caddy_image" \
+            caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+
   image:
     name: Build and scan image
     runs-on: ubuntu-latest

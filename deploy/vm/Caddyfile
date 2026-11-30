@@ -1,0 +1,20 @@
+# Caddy is the VM's front door. It gets and renews the HTTPS certificate on its
+# own, redirects HTTP to HTTPS and passes requests to the web container.
+# SITE_HOSTNAME and ACME_EMAIL come from /opt/portfolio/.env.
+{
+	email {$ACME_EMAIL}
+	servers {
+		# Only TCP 80 and 443 are open in Oracle's security list, so no HTTP/3 (UDP).
+		protocols h1 h2
+	}
+}
+
+{$SITE_HOSTNAME} {
+	reverse_proxy web:8080 {
+		# While the web container restarts during a release, hold requests for up
+		# to 30 seconds instead of showing visitors an error.
+		lb_try_duration 30s
+	}
+	header -Server
+	log
+}

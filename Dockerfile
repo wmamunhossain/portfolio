@@ -11,12 +11,24 @@ COPY . .
 RUN npm run build
 
 # ---- 2. Serve it with Nginx as a non-root user ---------------------------------
-FROM nginxinc/nginx-unprivileged:stable-alpine
+# "slim" = nginx without optional modules (perl, njs, xslt...): less code, fewer CVEs.
+FROM nginxinc/nginx-unprivileged:stable-alpine-slim
+
+# Published base images can trail security releases by weeks. Pull in the latest
+# Alpine patches and the newest stable nginx from nginx.org at build time, so a
+# rebuild is all it takes to pick up a fix. (The image already trusts nginx.org's
+# signing key in /etc/apk/keys.)
+USER root
+RUN set -eux; \
+    apk upgrade --no-cache; \
+    alpine_version="$(cut -d. -f1,2 /etc/alpine-release)"; \
+    apk upgrade --no-cache -X "https://nginx.org/packages/alpine/v${alpine_version}/main" nginx; \
+    nginx -v
 
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist/portfolio/browser /usr/share/nginx/html
 
-# Already the default in this image; stated so it's obvious (UID 101 = nginx).
+# Drop back to the unprivileged nginx user (UID 101) for runtime.
 USER 101
 EXPOSE 8080
 

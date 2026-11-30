@@ -1,51 +1,109 @@
 #!/usr/bin/env bash
-# One-time setup for an Oracle Cloud compute instance (Ubuntu or Oracle Linux).
-# Installs Nginx, installs the site config and opens HTTP/HTTPS in the OS firewall.
+# One-time setup of an Oracle Cloud Ubuntu VM to run the portfolio with Docker.
 #
-# Usage on the VM:  sudo bash setup-vm.sh nginx.conf
+# It opens ports 80/443 in the OS firewall, installs Docker Engine, creates the
+# "deploy" user that GitHub Actions logs in as, and prepares /opt/portfolio.
+# Safe to run again, for example to change the hostname.
+#
+# Usage on the VM:
+#   sudo bash setup-vm.sh <site-hostname> <email-for-https-certificates> <deploy-key.pub>
 set -euo pipefail
 
-CONF="${1:-nginx.conf}"
-if [[ ! -f "$CONF" ]]; then
-  echo "Can't find $CONF. Pass the path to deploy/nginx.conf." >&2
+if [[ $EUID -ne 0 ]]; then
+  echo 'Run this with sudo.' >&2
+  exit 1
+fi
+if [[ $# -ne 3 ]]; then
+  echo 'Usage: sudo bash setup-vm.sh <site-hostname> <email> <deploy-key.pub>' >&2
+  exit 1
+fi
+site_hostname="$1"
+acme_email="$2"
+deploy_pubkey_file="$3"
+
+# shellcheck source=/dev/null
+source /etc/os-release
+if [[ "$ID" != ubuntu ]]; then
+  echo "This script is for Ubuntu, but this VM runs $PRETTY_NAME." >&2
+  exit 1
+fi
+if ! grep -qE '^ssh-(ed25519|rsa) ' "$deploy_pubkey_file"; then
+  echo "$deploy_pubkey_file doesn't look like an SSH public key (the .pub file)." >&2
   exit 1
 fi
 
-if command -v apt-get >/dev/null 2>&1; then
-  echo "Ubuntu detected"
-  apt-get update -y
-  apt-get install -y nginx
-  rm -f /etc/nginx/sites-enabled/default
-
-  # Oracle's Ubuntu images ship iptables rules that reject everything except SSH.
-  # Open 80 and 443 above the final REJECT rule and save them across reboots.
-  for port in 80 443; do
-    if ! iptables -C INPUT -m state --state NEW -p tcp --dport "$port" -j ACCEPT 2>/dev/null; then
-      iptables -I INPUT 6 -m state --state NEW -p tcp --dport "$port" -j ACCEPT
+echo '==> OS firewall: allow ports 80 and 443'
+# Oracle's Ubuntu images reject all incoming traffic except SSH, even when the
+# security list allows it. Add ACCEPT rules above the final REJECT, both live and
+# in the saved rules file, so they survive a reboot. (The file is edited directly
+# instead of using "netfilter-persistent save", which would also save Docker's rules.)
+rules_file=/etc/iptables/rules.v4
+for port in 80 443; do
+  if ! iptables -C INPUT -p tcp -m state --state NEW --dport "$port" -j ACCEPT 2>/dev/null; then
+    reject_line="$(iptables -L INPUT --line-numbers -n | awk '$2 == "REJECT" { print $1; exit }')"
+    if [[ -n "$reject_line" ]]; then
+      iptables -I INPUT "$reject_line" -p tcp -m state --state NEW --dport "$port" -j ACCEPT
+    else
+      iptables -A INPUT -p tcp -m state --state NEW --dport "$port" -j ACCEPT
     fi
-  done
-  if command -v netfilter-persistent >/dev/null 2>&1; then
-    netfilter-persistent save
   fi
-elif command -v dnf >/dev/null 2>&1; then
-  echo "Oracle Linux detected"
-  dnf install -y nginx
-  firewall-cmd --permanent --add-service=http --add-service=https
-  firewall-cmd --reload
-else
-  echo "Unsupported OS: this script handles Ubuntu (apt) and Oracle Linux (dnf)." >&2
-  exit 1
+  saved_rule="-A INPUT -p tcp -m state --state NEW -m tcp --dport $port -j ACCEPT"
+  if [[ -f $rules_file ]] && ! grep -qF -- "$saved_rule" "$rules_file"; then
+    sed -i "0,/^-A INPUT -j REJECT/s//${saved_rule}\n&/" "$rules_file"
+  fi
+done
+
+if systemctl is-active --quiet nginx; then
+  echo '==> Stopping the host Nginx from an earlier setup (Caddy serves ports 80/443 now)'
+  systemctl disable --now nginx
 fi
 
-install -m 644 "$CONF" /etc/nginx/conf.d/portfolio.conf
-mkdir -p /usr/share/nginx/html
+echo '==> Docker Engine (from Docker'"'"'s own apt repository)'
+if ! command -v docker >/dev/null; then
+  apt-get update -y
+  apt-get install -y ca-certificates curl
+  install -m 0755 -d /etc/apt/keyrings
+  curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+  chmod a+r /etc/apt/keyrings/docker.asc
+  echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu ${VERSION_CODENAME} stable" \
+    >/etc/apt/sources.list.d/docker.list
+  apt-get update -y
+  apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+fi
+systemctl enable --now docker
 
-# Oracle Linux runs SELinux: make sure Nginx may read the web root.
-if command -v restorecon >/dev/null 2>&1; then
-  restorecon -R /usr/share/nginx/html
+echo '==> User "deploy" for GitHub Actions'
+id deploy >/dev/null 2>&1 || useradd --create-home --shell /bin/bash deploy
+# Being in the docker group is as powerful as root on this machine,
+# so the matching private key must stay secret (it lives only in GitHub Secrets).
+usermod -aG docker deploy
+install -d -m 700 -o deploy -g deploy /home/deploy/.ssh
+# "restrict" turns off port forwarding, agent forwarding and terminals for this key.
+sed 's/^/restrict /' "$deploy_pubkey_file" >/home/deploy/.ssh/authorized_keys
+chown deploy:deploy /home/deploy/.ssh/authorized_keys
+chmod 600 /home/deploy/.ssh/authorized_keys
+
+echo '==> App folder /opt/portfolio'
+install -d -m 750 -o deploy -g deploy /opt/portfolio
+env_file=/opt/portfolio/.env
+[[ -f $env_file ]] || install -m 640 -o deploy -g deploy /dev/null "$env_file"
+set_env() {
+  if grep -q "^$1=" "$env_file"; then
+    sed -i "s|^$1=.*|$1=$2|" "$env_file"
+  else
+    printf '%s=%s\n' "$1" "$2" >>"$env_file"
+  fi
+}
+set_env SITE_HOSTNAME "$site_hostname"
+set_env ACME_EMAIL "$acme_email"
+
+# Re-running with a new hostname or email: apply it to the running site.
+if [[ -f /opt/portfolio/compose.yaml ]] && grep -q '^PORTFOLIO_IMAGE=' "$env_file"; then
+  echo '==> Applying the new settings to the running site'
+  (cd /opt/portfolio && docker compose up --detach --wait)
 fi
 
-nginx -t
-systemctl enable --now nginx
-systemctl reload nginx
-echo "Nginx is ready. Upload the site with deploy/deploy-to-vm.ps1 from your PC."
+echo
+echo 'Done. Add this to GitHub as the DEPLOY_HOST_KEY variable:'
+echo
+cut -d' ' -f1,2 /etc/ssh/ssh_host_ed25519_key.pub
