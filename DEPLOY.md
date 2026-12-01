@@ -63,6 +63,7 @@ Press Enter twice when it asks for a passphrase, because the pipeline can't type
 - **Your own domain:** add DNS **A records** for the domain and for `www`, both pointing to the VM's IP. On Cloudflare, either proxy status works:
   - **DNS only** (grey cloud): visitors connect straight to Caddy.
   - **Proxied** (orange cloud): visitors connect to Cloudflare, which connects to Caddy. Set **SSL/TLS → encryption mode** to **Full (strict)** once the site loads, and leave **Always Use HTTPS** off: Caddy already redirects to HTTPS, and Let's Encrypt checks the domain over plain HTTP.
+- **Test page (optional):** add one more A record named `test`. Caddy then serves `deploy/vm/test-site/` at `test.<hostname>`, separate from the portfolio. It needs no other setup.
 - **No domain yet:** use the free `<ip-with-dashes>.sslip.io` name. For example, `203-0-113-10.sslip.io` points to `203.0.113.10`, with no setup.
 
 **c. Run the setup.** From the project folder, replace `<vm-key>`, `<vm-ip>`, `<hostname>` and `<email>`. After the key file you can list other names that should redirect to `<hostname>`, such as `www.<hostname>` or the sslip.io name you used before:
@@ -136,6 +137,7 @@ Run these on the VM, after `ssh -i <vm-key> ubuntu@<vm-ip>`:
 | See what's running | `sudo docker compose -f /opt/portfolio/compose.yaml ps` |
 | Read logs | `sudo docker compose -f /opt/portfolio/compose.yaml logs --tail 50 web caddy` |
 | Roll back | In GitHub: **Actions → Deploy →** the last good run **→ Re-run jobs → Deploy to VM**. It redeploys that run's exact image. Then revert the bad commit, so the next deploy doesn't bring it back. |
+| Change the test page | Edit `deploy/vm/test-site/index.html`, open a PR and merge. The deploy copies it to the VM. |
 | Change the hostname | Run step 1c again with the new hostname, and the old one as an alias so links to it keep working. Then update `SITE_HOSTNAME` in GitHub. |
 | OS security updates | Ubuntu installs them automatically. Restart now and then with `sudo reboot`. The containers start again by themselves. |
 

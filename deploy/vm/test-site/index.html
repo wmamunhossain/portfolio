@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- A scratch page: keep it out of search results. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Test page</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f6f7f9;
+        --card: #ffffff;
+        --text: #1d2330;
+        --muted: #5b6475;
+        --accent: #2f6fde;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #11141a;
+          --card: #1a1f28;
+          --text: #e6e9ef;
+          --muted: #9aa3b5;
+          --accent: #7aa7ff;
+        }
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 16px;
+        box-sizing: border-box;
+        background: var(--bg);
+        color: var(--text);
+        font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
+      main {
+        max-width: 32rem;
+        padding: 2rem;
+        border-radius: 12px;
+        background: var(--card);
+        box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+      }
+      h1 {
+        margin: 0 0 0.5rem;
+        font-size: 1.5rem;
+      }
+      p {
+        margin: 0.5rem 0;
+        color: var(--muted);
+      }
+      code {
+        color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>It works ✔</h1>
+      <p>This is the test page at <code id="host">test.mamunhossain.net</code>.</p>
+      <p>
+        Caddy serves it straight from <code>/opt/portfolio/test-site</code> on the VM, separate from the
+        portfolio container. Edit <code>deploy/vm/test-site/index.html</code> in the repo and merge to change
+        it.
+      </p>
+      <p>Loaded at <span id="time">(time)</span>.</p>
+    </main>
+    <script>
+      document.getElementById('host').textContent = location.host;
+      document.getElementById('time').textContent = new Date().toLocaleString();
+    </script>
+  </body>
+</html>

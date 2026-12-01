@@ -45,6 +45,8 @@ services:
       ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL is not set in .env}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # The static test page for test.<SITE_HOSTNAME>.
+      - ./test-site:/srv/test-site:ro
       # Certificates live here. Keep this volume, or Caddy has to request new ones.
       - caddy_data:/data
       - caddy_config:/config
