@@ -46,6 +46,7 @@ jobs:
     env:
       PORTFOLIO_IMAGE: ghcr.io/example/portfolio:ci
       SITE_HOSTNAME: portfolio.example.com
+      SITE_ALIASES: www.portfolio.example.com 203-0-113-10.sslip.io
       ACME_EMAIL: ci@example.com
     steps:
       - uses: actions/checkout@v7
@@ -59,7 +60,7 @@ jobs:
       - name: Validate the Caddyfile (with the Caddy version from compose.yaml)
         run: |
           caddy_image="$(docker compose config --images | grep '^caddy:')"
-          docker run --rm -e SITE_HOSTNAME -e ACME_EMAIL \
+          docker run --rm -e SITE_HOSTNAME -e SITE_ALIASES -e ACME_EMAIL \
             -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" "$caddy_image" \
             caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 
@@ -81,6 +82,9 @@ jobs:
           tags: portfolio:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          # Always rebuild the final stage, so its "apk upgrade" installs today's
+          # security patches instead of reusing a cached layer from an older build.
+          no-cache-filters: runtime
 
       - name: Scan for vulnerabilities (fails on fixable HIGH/CRITICAL)
         uses: aquasecurity/trivy-action@v0.36.0

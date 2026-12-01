@@ -73,6 +73,9 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
           provenance: false
+          # Always rebuild the final stage, so its "apk upgrade" installs today's
+          # security patches instead of reusing a cached layer from an older build.
+          no-cache-filters: runtime
 
   deploy:
     name: Deploy to VM

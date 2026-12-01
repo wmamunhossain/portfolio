@@ -1,6 +1,7 @@
 # The containers that run on the VM, from /opt/portfolio.
-# Settings come from /opt/portfolio/.env: SITE_HOSTNAME and ACME_EMAIL (written
-# by setup-vm.sh) and PORTFOLIO_IMAGE (written by deploy.sh on every release).
+# Settings come from /opt/portfolio/.env: SITE_HOSTNAME, SITE_ALIASES and
+# ACME_EMAIL (written by setup-vm.sh) and PORTFOLIO_IMAGE (written by deploy.sh on
+# every release).
 name: portfolio
 
 # The "local" log driver rotates logs automatically, so they can't fill the disk.
@@ -40,6 +41,7 @@ services:
       - '443:443'
     environment:
       SITE_HOSTNAME: ${SITE_HOSTNAME:?SITE_HOSTNAME is not set in .env}
+      SITE_ALIASES: ${SITE_ALIASES:-}
       ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL is not set in .env}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro

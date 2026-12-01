@@ -12,11 +12,12 @@ RUN npm run build
 
 # ---- 2. Serve it with Nginx as a non-root user ---------------------------------
 # "slim" = nginx without optional modules (perl, njs, xslt...): less code, fewer CVEs.
-FROM nginxinc/nginx-unprivileged:stable-alpine-slim
+FROM nginxinc/nginx-unprivileged:stable-alpine-slim AS runtime
 
 # Published base images can trail security releases by weeks. Pull in the latest
 # Alpine patches and the newest stable nginx from nginx.org at build time, so a
-# rebuild is all it takes to pick up a fix.
+# rebuild is all it takes to pick up a fix. CI builds this stage without the layer
+# cache (no-cache-filters: runtime), or it would reuse an older build's packages.
 # The base image pins nginx to the exact version it shipped with, which a plain
 # "apk upgrade" respects, so nginx is added again without the pin; --upgrade makes
 # apk replace the installed copy instead of keeping it. Only nginx.org's stable
