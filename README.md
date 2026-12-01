@@ -51,6 +51,7 @@ deploy/vm/                production today: one VM with Docker
   Caddyfile               certificates, HTTP -> HTTPS, reverse proxy
   setup-vm.sh             one-time VM setup: Docker, firewall, deploy user
   deploy.sh               release script: pull, start, health check, rollback
+  test-site/              static test page for test.<hostname>, served by Caddy
 k8s/                      Kubernetes (OKE) version, ready for later
   base/                   Deployment, Service, HPA, PDB, HTTPRoutes
   overlays/production/    namespace, hostname, image (set by CI)

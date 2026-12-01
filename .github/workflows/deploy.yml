@@ -119,7 +119,7 @@ jobs:
           EOF
 
       - name: Upload deployment files
-        run: scp deploy/vm/compose.yaml deploy/vm/Caddyfile deploy/vm/deploy.sh vm:/opt/portfolio/
+        run: scp -r deploy/vm/compose.yaml deploy/vm/Caddyfile deploy/vm/deploy.sh deploy/vm/test-site vm:/opt/portfolio/
 
       - name: Roll out (rolls back if the new version is unhealthy)
         env:

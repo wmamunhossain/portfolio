@@ -27,3 +27,18 @@
 	header -Server
 	log
 }
+
+# A static test page at test.<SITE_HOSTNAME>, e.g. test.example.com. Caddy serves
+# deploy/vm/test-site/ itself, without the portfolio container, so it is a safe
+# place to try things out. It needs its own DNS record (name "test").
+test.{$SITE_HOSTNAME} {
+	root * /srv/test-site
+	file_server
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Robots-Tag "noindex, nofollow"
+	}
+	log
+}
