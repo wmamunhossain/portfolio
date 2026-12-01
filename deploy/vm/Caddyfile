@@ -1,6 +1,10 @@
-# Caddy is the VM's front door. It gets and renews the HTTPS certificate on its
+# Caddy is the VM's front door. It gets and renews the HTTPS certificates on its
 # own, redirects HTTP to HTTPS and passes requests to the web container.
-# SITE_HOSTNAME and ACME_EMAIL come from /opt/portfolio/.env.
+# Settings come from /opt/portfolio/.env:
+#   SITE_HOSTNAME  the site's one public address, e.g. example.com
+#   SITE_ALIASES   optional, space-separated names that redirect to it, e.g.
+#                  "www.example.com 203-0-113-10.sslip.io"
+#   ACME_EMAIL     where Let's Encrypt sends certificate expiry notices
 {
 	email {$ACME_EMAIL}
 	servers {
@@ -9,7 +13,12 @@
 	}
 }
 
-{$SITE_HOSTNAME} {
+{$SITE_HOSTNAME} {$SITE_ALIASES} {
+	# Every other name gets a permanent redirect to the main address, so visitors
+	# and search engines see one site, not copies of it.
+	@alias not host {$SITE_HOSTNAME}
+	redir @alias https://{$SITE_HOSTNAME}{uri} permanent
+
 	reverse_proxy web:8080 {
 		# While the web container restarts during a release, hold requests for up
 		# to 30 seconds instead of showing visitors an error.

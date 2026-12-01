@@ -60,18 +60,22 @@ Press Enter twice when it asks for a passphrase, because the pipeline can't type
 
 **b. Pick the site's hostname.**
 
-- **Your own domain:** add a DNS **A record** pointing to the VM's IP.
+- **Your own domain:** add DNS **A records** for the domain and for `www`, both pointing to the VM's IP. On Cloudflare, either proxy status works:
+  - **DNS only** (grey cloud): visitors connect straight to Caddy.
+  - **Proxied** (orange cloud): visitors connect to Cloudflare, which connects to Caddy. Set **SSL/TLS → encryption mode** to **Full (strict)** once the site loads, and leave **Always Use HTTPS** off: Caddy already redirects to HTTPS, and Let's Encrypt checks the domain over plain HTTP.
 - **No domain yet:** use the free `<ip-with-dashes>.sslip.io` name. For example, `203-0-113-10.sslip.io` points to `203.0.113.10`, with no setup.
 
-**c. Run the setup.** From the project folder, replace `<vm-key>`, `<vm-ip>`, `<hostname>` and `<email>`:
+**c. Run the setup.** From the project folder, replace `<vm-key>`, `<vm-ip>`, `<hostname>` and `<email>`. After the key file you can list other names that should redirect to `<hostname>`, such as `www.<hostname>` or the sslip.io name you used before:
 
 ```powershell
 scp -i <vm-key> deploy\vm\setup-vm.sh $HOME\.ssh\portfolio_deploy.pub ubuntu@<vm-ip>:~
 ```
 
 ```powershell
-ssh -i <vm-key> ubuntu@<vm-ip> "sudo bash setup-vm.sh <hostname> <email> portfolio_deploy.pub"
+ssh -i <vm-key> ubuntu@<vm-ip> "sudo bash setup-vm.sh <hostname> <email> portfolio_deploy.pub [alias ...]"
 ```
+
+For example, `... setup-vm.sh example.com you@example.com portfolio_deploy.pub www.example.com 203-0-113-10.sslip.io` serves the site at `example.com` and redirects the other two names there.
 
 The script installs Docker, and opens ports 80 and 443 in the VM's own firewall: Oracle's Ubuntu images block them even when the security list allows them. It also creates the `deploy` user that GitHub Actions logs in as, and writes `/opt/portfolio/.env`. Let's Encrypt uses the email address for certificate expiry notices.
 
@@ -132,7 +136,7 @@ Run these on the VM, after `ssh -i <vm-key> ubuntu@<vm-ip>`:
 | See what's running | `sudo docker compose -f /opt/portfolio/compose.yaml ps` |
 | Read logs | `sudo docker compose -f /opt/portfolio/compose.yaml logs --tail 50 web caddy` |
 | Roll back | In GitHub: **Actions → Deploy →** the last good run **→ Re-run jobs → Deploy to VM**. It redeploys that run's exact image. Then revert the bad commit, so the next deploy doesn't bring it back. |
-| Change the hostname | Run step 1c again with the new hostname, then update `SITE_HOSTNAME` in GitHub |
+| Change the hostname | Run step 1c again with the new hostname, and the old one as an alias so links to it keep working. Then update `SITE_HOSTNAME` in GitHub. |
 | OS security updates | Ubuntu installs them automatically. Restart now and then with `sudo reboot`. The containers start again by themselves. |
 
 ### Troubleshooting
@@ -143,6 +147,7 @@ Run these on the VM, after `ssh -i <vm-key> ubuntu@<vm-ip>`:
 | Deploy fails with `Permission denied (publickey)` | `DEPLOY_SSH_KEY` isn't the complete private key, or setup was given a different `.pub` file |
 | Deploy fails pulling the image with `unauthorized` | The package isn't linked to the repository: **Packages → portfolio → Package settings → Manage Actions access**, add this repository with Read access |
 | Deploy passes but the site doesn't load | DNS doesn't point to the VM yet, or ports 80/443 are closed in the security list. Check `logs caddy` for certificate errors. |
+| Cloudflare error 525 or 526 | Cloudflare reached the VM, but Caddy has no valid certificate for that name. Check that the name is the hostname or an alias in `/opt/portfolio/.env`, and look in `logs caddy`. If **Always Use HTTPS** is on in Cloudflare, Let's Encrypt can't check the domain: turn it off. |
 | `The new version didn't become healthy` | The new image fails its health check. The script already rolled back. Read the logs it printed. |
 
 ## Where to go next

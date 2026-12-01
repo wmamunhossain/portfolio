@@ -6,20 +6,23 @@
 # Safe to run again, for example to change the hostname.
 #
 # Usage on the VM:
-#   sudo bash setup-vm.sh <site-hostname> <email-for-https-certificates> <deploy-key.pub>
+#   sudo bash setup-vm.sh <site-hostname> <email-for-https-certificates> <deploy-key.pub> [alias ...]
+# Each optional alias is another name that redirects to <site-hostname>, such as
+# www.<site-hostname> or the VM's old sslip.io name.
 set -euo pipefail
 
 if [[ $EUID -ne 0 ]]; then
   echo 'Run this with sudo.' >&2
   exit 1
 fi
-if [[ $# -ne 3 ]]; then
-  echo 'Usage: sudo bash setup-vm.sh <site-hostname> <email> <deploy-key.pub>' >&2
+if [[ $# -lt 3 ]]; then
+  echo 'Usage: sudo bash setup-vm.sh <site-hostname> <email> <deploy-key.pub> [alias ...]' >&2
   exit 1
 fi
 site_hostname="$1"
 acme_email="$2"
 deploy_pubkey_file="$3"
+site_aliases="${*:4}"
 
 # shellcheck source=/dev/null
 source /etc/os-release
@@ -100,9 +103,10 @@ set_env() {
   fi
 }
 set_env SITE_HOSTNAME "$site_hostname"
+set_env SITE_ALIASES "$site_aliases"
 set_env ACME_EMAIL "$acme_email"
 
-# Re-running with a new hostname or email: apply it to the running site.
+# Re-running with a new hostname, aliases or email: apply them to the running site.
 if [[ -f /opt/portfolio/compose.yaml ]] && grep -q '^PORTFOLIO_IMAGE=' "$env_file"; then
   echo '==> Applying the new settings to the running site'
   (cd /opt/portfolio && docker compose up --detach --wait)
