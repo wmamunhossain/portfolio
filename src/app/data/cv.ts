@@ -65,8 +65,8 @@ export const PROFILE = {
   email: 'wmamunhossain@gmail.com',
   github: 'https://github.com/wmamunhossain',
   githubLabel: 'github.com/wmamunhossain',
-  linkedin: 'https://www.linkedin.com/in/wmamunhossain',
-  linkedinLabel: 'linkedin.com/in/wmamunhossain',
+  linkedin: 'https://www.linkedin.com/in/hmmamun/',
+  linkedinLabel: 'linkedin.com/in/hmmamun',
   handle: 'nighthowler',
   summary:
     'I lead a team of five at Orbitax Bangladesh and have built international tax software there since 2016, from ETL pipelines and an API gateway to microservices and Angular front ends. Before that, I competed in national programming contests for Shahjalal University.',
