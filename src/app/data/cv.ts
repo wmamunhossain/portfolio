@@ -58,7 +58,7 @@ export const PROFILE = {
   lastName: 'Hossain',
   shortName: 'Mamun Hossain',
   initials: 'MH',
-  title: 'Senior Software Engineer',
+  title: 'Principal Software Engineer',
   company: 'Orbitax',
   city: 'Dhaka',
   location: 'Mirpur, Dhaka 1216, Bangladesh',
@@ -80,10 +80,17 @@ export const EMPLOYMENT = {
   start: '2016-11',
   roles: [
     {
-      title: 'Senior Software Engineer',
-      start: '2022-08',
+      title: 'Principal Software Engineer',
+      start: '2026-01',
       highlights: [
         'Lead a team of five that runs the ETL process, cleaning and organizing raw data so it is ready for analytics and business calculations.',
+      ],
+    },
+    {
+      title: 'Senior Software Engineer',
+      start: '2022-08',
+      end: '2025-12',
+      highlights: [
         'Implemented a highly responsive API gateway that strengthens security and improves external data sharing.',
       ],
     },
@@ -122,7 +129,7 @@ export const PROJECTS: Project[] = [
       'Tax forms',
       'News categorization',
     ],
-    role: 'Develop microservices and highly responsive front-end modules.',
+    role: 'Developed microservices and highly responsive front-end modules.',
     stack: ['Angular 17', 'TypeScript', 'RabbitMQ', 'Centrifugo', '.NET Core 3.1', 'MongoDB'],
     videoUrl: 'https://www.youtube.com/watch?v=FAedLI20kV8',
   },
@@ -196,7 +203,7 @@ export const JUDGES: JudgeProfile[] = [
 
 export const ACTIVITIES: Activity[] = [
   { year: 2016, text: 'Bangladesh National Programming Camp, Advanced group' },
-  { year: 2016, text: 'Judge and problem setter, SUST Intra University Programming Contest' },
+  { year: 2016, text: 'Judge and problem setter, SUST Intra-University Programming Contest' },
 ];
 
 export const EDUCATION = {
