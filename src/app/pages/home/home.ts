@@ -41,7 +41,7 @@ export class Home {
       path: '/experience',
       label: 'Experience',
       title: `${countWord(EMPLOYMENT.roles.length)} roles at ${EMPLOYMENT.shortName}`,
-      text: `${current.title} since ${formatMonth(current.start)}, leading a team of five on ETL and an API gateway.`,
+      text: `${current.title} since ${formatMonth(current.start)}, leading a team of five on ETL pipelines.`,
       cta: 'Read my experience',
     },
     {
